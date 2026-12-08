@@ -135,6 +135,18 @@ textarea.inp{height:84px;padding:10px 12px;resize:vertical}
 .btnrow .btn{flex:1}
 .mt{margin-top:10px}
 button,a,.inp,select,summary{touch-action:manipulation}nav.bot button{-webkit-user-select:none;user-select:none}.hsave{display:flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:99px;background:var(--ac);color:#fff;font-weight:700;font-size:13px;white-space:nowrap;margin-left:6px;flex-shrink:0}.hsave svg{width:16px;height:16px}.hsave:active{opacity:.8}.ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .hin>div:nth-child(2){min-width:0;flex:1}.mode{margin-left:0}.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hsave.bad{background:var(--bad)}@media(max-width:440px){.mode{display:none}}details summary{list-style:none}.g2>*{min-width:0}input[type=date].inp{min-width:0;max-width:100%;display:block}details summary::-webkit-details-marker{display:none}
+.lnk{background:none;border:0;color:var(--ac);font-weight:700;font-size:12px;padding:2px}
+.vg{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.vgh{display:flex;align-items:center;gap:10px;width:100%;padding:14px;text-align:left;background:none}
+.vgc{width:16px;color:var(--mu);font-size:14px}
+.vgt{display:flex;flex-direction:column;align-items:flex-end;font-size:13px}
+.vgb{border-top:1px solid var(--ln);background:#fbfbfa}
+.vr{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;text-align:left;background:none;border-top:1px solid var(--ln);touch-action:manipulation}
+.vr:first-child{border-top:0}
+.vr:active{background:var(--ac2)}
+.vq{display:flex;flex-direction:column;align-items:flex-end;font-size:13px}
+.vr .nm{font-weight:600;font-size:14px}
+.vgh>.grow,.vr>.grow{flex:1;min-width:0}.vr{font:inherit}.vr .nm{display:block}
 </style></head><body><div id="root"></div><script type="application/json" id="state">{"config": {"nome": "Loterica Barreiro", "gerente": "Gerente", "gerTel": "", "metaLoja": 0, "base": "tarifa", "gerFid": "", "faixas": [{"a": 40, "p": 15}, {"a": 60, "p": 23}, {"a": 100, "p": 28}], "faixasOn": true, "abaixo": 0}, "funcs": [], "boloes": [], "updated": 0}</script><script id="app">(function(){
 'use strict';
 var HEAD='<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Comissões dos Bolões</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">';
@@ -183,7 +195,7 @@ function fix(){
     b.valorCota=(+b.valorBolao||0)+(+b.tarifa||0);
   });
 }
-var saveFail=false,mode='load',art=null,pubT=null,modal=null,bFilter='aberto',vfF='',vfB='',vfD='';
+var saveFail=false,mode='load',art=null,pubT=null,modal=null,bFilter='aberto',vfF='',vfB='',vfD='',perD={},vfP='7',vfG='dia',vfShow=false,vfOpen={};
 var today=isoDate(new Date());
 var per={de:today.slice(0,8)+'01',ate:today,st:'aberto'};
 var readyRes;var ready=new Promise(function(r){readyRes=r;});
@@ -307,7 +319,7 @@ function calcPeriod(){
   state.funcs.forEach(function(f){
     var r={f:f,cotas:0,venda:0,com:0,ger:0,tar:0,base:0,itens:[]};
     bs.forEach(function(b){var c=cotas(b,f);if(!c)return;r.cotas+=c;r.venda+=venda(b,f);r.tar+=tarifaF(b,f);r.ger+=gerOf(b,f);});
-    r.isGer=isGer(f);metaCalc(r);r.tier=r.isGer?{p:+f.pct||0,v:0,bt:'rs',a:null,cur:null,next:null}:tierFor(f,r.mval);if(r.isGer){r.meta=0;r.bateu=false;r.bonus=0;r.pm=0;}r.bonusFx=0;if(!r.isGer&&f.partBonus!==false&&r.tier.cur&&r.tier.cur.bon!==false&&+r.tier.cur.v>0){var cx=r.tier.cur,bt=cx.bt||'rs';r.bonusFx=bt==='meta'?(r.mtipo==='cotas'?r.meta*(r.cotas?r.venda/r.cotas:0):r.meta)*cx.v/100:bt==='tar'?r.tar*cx.v/100:bt==='bol'?(r.venda-r.tar)*cx.v/100:+cx.v;}r.bonus+=r.bonusFx;
+    r.isGer=isGer(f);metaCalc(r);r.tier=r.isGer?{p:+f.pct||0,v:0,bt:'rs',a:null,cur:null,next:null}:tierFor(f,r.mval);if(r.isGer){r.bonus=0;}r.bonusFx=0;if(!r.isGer&&f.partBonus!==false&&r.tier.cur&&r.tier.cur.bon!==false&&+r.tier.cur.v>0){var cx=r.tier.cur,bt=cx.bt||'rs';r.bonusFx=bt==='meta'?(r.mtipo==='cotas'?r.meta*(r.cotas?r.venda/r.cotas:0):r.meta)*cx.v/100:bt==='tar'?r.tar*cx.v/100:bt==='bol'?(r.venda-r.tar)*cx.v/100:+cx.v;}r.bonus+=r.bonusFx;
     bs.forEach(function(b){var c=cotas(b,f);if(!c)return;var v=venda(b,f),bs2=baseF(b,f),cm=bs2*r.tier.p/100;r.com+=cm;r.base+=bs2;r.itens.push({b:b,c:c,v:v,cm:cm,p:r.tier.p,bs:bs2});});r.pagar=r.com+r.bonus;r.isGer=isGer(f);all.push(r);
     if(r.cotas){rows.push(r);ger.total+=r.ger;if(r.ger)ger.itens.push(r);if(r.isGer)ger.own=r;geral.venda+=r.venda;geral.com+=r.com;geral.tar+=r.tar;geral.bol+=r.venda-r.tar;geral.bonus+=r.bonus;}
   });
@@ -384,7 +396,8 @@ function vBolao(id){
 }
 function vFech(){
   var c=calcPeriod();
-  var h='<div class="card"><div class="g2"><label class="f"><span>De</span><input class="inp" type="date" data-per="de" value="'+esc(per.de)+'"></label><label class="f"><span>Até</span><input class="inp" type="date" data-per="ate" value="'+esc(per.ate)+'"></label></div>'+
+  var h='<div class="card"><div class="g2"><label class="f"><span>De</span><input class="inp" type="date" data-per="de" value="'+esc(perD.de!==undefined?perD.de:per.de)+'"></label><label class="f"><span>Até</span><input class="inp" type="date" data-per="ate" value="'+esc(perD.ate!==undefined?perD.ate:per.ate)+'"></label></div>'+
+    '<div class="row" style="margin:0 0 10px"><button class="btn pri" data-a="perApply" style="flex:1">Filtrar período</button>'+((per.de||per.ate)?'<button class="btn" data-a="perClear">Limpar</button>':'')+'</div>'+((((perD.de!==undefined&&perD.de!==per.de)||(perD.ate!==undefined&&perD.ate!==per.ate)))?'<div class="muted" style="margin:-4px 0 10px;color:var(--warn)">Toque em Filtrar período para aplicar as datas.</div>':'')+
     '<div class="seg" style="margin:0"><button class="'+(per.st==='aberto'?'on':'')+'" data-a="pst" data-f="aberto">Só em aberto</button><button class="'+(per.st==='todos'?'on':'')+'" data-a="pst" data-f="todos">Incluir pagos</button></div></div>';
   h+='<div class="stats"><div class="stat hl"><div class="k">Total a pagar</div><div class="v">'+money(c.geral.pagar)+'</div></div><div class="stat"><div class="k">Vendido em '+c.bs.length+' bolões</div><div class="v">'+money(c.geral.venda)+'</div></div><div class="stat"><div class="k">Valor dos bolões</div><div class="v">'+money(c.geral.bol)+'</div></div><div class="stat"><div class="k">Tarifas</div><div class="v">'+money(c.geral.tar)+'</div></div></div>';
   var metas=c.all.filter(function(r){return r.meta&&(r.f.ativa!==false||r.cotas);});
@@ -429,7 +442,7 @@ function vEquipe(){
     '<p class="muted">Desligado. Cada funcionária recebe o % do próprio cadastro.</p>')+'</div>';
   h+='<h2>Funcionárias<button data-a="newF">+ Nova</button></h2>';
   if(!state.funcs.length)h+='<div class="card empty"><b>Nenhuma funcionária</b>Cadastre quem vende os bolões, o percentual e a meta de cada uma.<br><button class="btn pri" data-a="newF">'+IC.plus+'Nova funcionária</button></div>';
-  else h+='<div class="card list">'+state.funcs.map(function(f){var g=isGer(f);return '<div class="it"><div class="grow"><div class="nm">'+esc(f.nome)+(g?' <span class="pill ok">gerente</span>':'')+(f.ativa===false?' <span class="pill">inativa</span>':'')+'</div><div class="muted">'+(usaFaixa(f)?'Comissão pelas faixas da meta':'Comissão '+pct(f.pct))+(g?' · recebe também como gerente':' · gerente ganha '+pct(f.gpct)+' sobre ela')+'<br>'+(+f.meta&&!isGer(f)?'Meta '+fmtMeta(f.mtipo==='cotas'?'cotas':'valor',+f.meta)+(+f.bonus?' · bônus '+money(f.bonus):''):'Sem meta')+'</div></div><button class="ico" data-a="editF" data-id="'+f.id+'" aria-label="Editar">'+IC.edit+'</button></div>';}).join('')+'</div>';
+  else h+='<div class="card list">'+state.funcs.map(function(f){var g=isGer(f);return '<div class="it"><div class="grow"><div class="nm">'+esc(f.nome)+(g?' <span class="pill ok">gerente</span>':'')+(f.ativa===false?' <span class="pill">inativa</span>':'')+'</div><div class="muted">'+(usaFaixa(f)?'Comissão pelas faixas da meta':'Comissão '+pct(f.pct))+(g?' · recebe também como gerente':' · gerente ganha '+pct(f.gpct)+' sobre ela')+'<br>'+(+f.meta?'Meta '+fmtMeta(f.mtipo==='cotas'?'cotas':'valor',+f.meta)+(+f.bonus?' · bônus '+money(f.bonus):''):'Sem meta')+'</div></div><button class="ico" data-a="editF" data-id="'+f.id+'" aria-label="Editar">'+IC.edit+'</button></div>';}).join('')+'</div>';
   return h;
 }
 function vAjustes(){
@@ -438,7 +451,7 @@ function vAjustes(){
     '<h2>Comissão paga sobre</h2><div class="card"><div class="chips" style="margin:0">'+Object.keys(BASES).map(function(k){return '<button class="'+(state.config.base===k?'on':'')+'" data-a="setBase" data-k="'+k+'">'+BASES[k]+'</button>';}).join('')+'</div><p class="muted" style="margin-top:10px">Padrão para todos os bolões. Dá para mudar em um bolão específico ao editar.</p></div>'+
     '<h2>Como o cálculo é feito</h2><div class="card help"><p>Valor da cota = valor do bolão + tarifa.</p><p style="margin-top:8px">Comissão da funcionária = cotas vendidas × base escolhida (tarifa, cota inteira ou valor do bolão) × percentual. Com meta cadastrada, o percentual segue as faixas de meta da aba Funcionárias; sem meta, vale o % do cadastro dela.</p><p style="margin-top:8px">Meta: comparada com o total vendido (cotas × valor da cota) no período do Fechamento. Se a funcionária bater a meta e tiver bônus, ele entra no valor a pagar.</p><p style="margin-top:8px">Comissão da gerente = mesma base das vendas de cada funcionária × percentual da gerente definido para aquela funcionária. Se a gerente também vende, ela recebe ainda a comissão das próprias vendas.</p></div>'+
     '<h2>Salvamento</h2><div class="card help"><p>'+mt+'</p>'+(mode==='local'?'<p style="margin-top:8px">'+(lastSave?'Última gravação neste aparelho: <b style="color:var(--tx)">'+hhmm(lastSave)+'</b>':'Tudo é salvo automaticamente a cada alteração.')+' Toque em Salvar no topo quando quiser garantir.</p>':'')+'<button class="btn pri full mt" data-a="saveNow">'+IC.check+'Salvar agora</button></div>'+
-    '<h2>Versão do app</h2><div class="card"><b>Versão 08/12 00:40</b><div class="muted">Inclui: aba Vendas, editar lançamento, backup em arquivo, meta bônus em R$ ou %, gerente sem meta sobre ela mesma.</div></div>'+
+    '<h2>Versão do app</h2><div class="card"><b>Versão 08/12 01:30</b><div class="muted">Inclui: aba Vendas, editar lançamento, backup em arquivo, meta bônus em R$ ou %, gerente sem comissão de meta sobre ela mesma.</div></div>'+
     '<h2>Backup</h2><div class="card"><div class="btnrow"><button class="btn pri" data-a="backupFile">Salvar arquivo de backup</button><button class="btn" data-a="backup">Copiar backup</button><button class="btn" data-a="restore">Restaurar</button></div><p class="muted" style="margin-top:8px">Para passar os dados para outro aparelho: salve o arquivo de backup, envie para si mesma pelo WhatsApp e, no outro aparelho, toque em Restaurar e escolha o arquivo.</p><div class="btnrow" style="display:none"></div></div>';
 }
 
@@ -549,7 +562,7 @@ function renderModal(fresh){
   var el=document.getElementById('modal');
   if(!modal){el.innerHTML='';return;}
   var old=el.querySelector('.sheet'),st=old&&!fresh?old.scrollTop:0;
-  var body={bolao:mBolao,vendas:mVendas,func:mFunc,fx:mFx,copy:mCopy,restore:mRestore,confirm:mConfirm}[modal.type]();
+  var body={bolao:mBolao,vendas:mVendas,func:mFunc,fx:mFx,copy:mCopy,pick:mPick,restore:mRestore,confirm:mConfirm}[modal.type]();
   el.innerHTML='<div class="ov'+(fresh?'':' still')+'" data-a="ov"><div class="sheet"><div class="grab"></div>'+body+'</div></div>';
   var sh=el.querySelector('.sheet');if(sh)sh.scrollTop=st;
   if(modal.type==='copy'){var ta=document.getElementById('copyArea');if(ta){ta.focus();ta.select();}}
@@ -579,25 +592,45 @@ function render(){
 }
 
 /* ---------- ações ---------- */
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function dayLabel(d){var t=new Date(),y=new Date();y.setDate(t.getDate()-1);if(d===ymd(t))return 'Hoje';if(d===ymd(y))return 'Ontem';var p=d.split('-'),w=['dom','seg','ter','qua','qui','sex','sáb'][new Date(+p[0],+p[1]-1,+p[2]).getDay()];return w+', '+p[2]+'/'+p[1];}
 function vVendas(){
   var all=[];
-  state.boloes.forEach(function(b){(Array.isArray(b.lanc)?b.lanc:[]).forEach(function(l){all.push({l:l,b:b});});});
-  var list=all.filter(function(x){return(!vfF||x.l.fid===vfF)&&(!vfB||x.b.id===vfB)&&(!vfD||x.l.data===vfD);}).sort(function(a,b){return sortLanc(a.l,b.l);});
-  var tc=0,tv=0;list.forEach(function(x){tc+=+x.l.cotas||0;tv+=(+x.l.cotas||0)*(+x.b.valorCota||0);});
-  var h='<div class="card"><div class="g2"><label class="f"><span>Funcionária</span><select class="inp" data-vf="F"><option value="">Todas</option>'+state.funcs.map(function(f){return '<option value="'+f.id+'"'+(vfF===f.id?' selected':'')+'>'+esc(f.nome)+'</option>';}).join('')+'</select></label>'+
-    '<label class="f"><span>Bolão</span><select class="inp" data-vf="B"><option value="">Todos</option>'+state.boloes.slice().sort(sortB).map(function(b){return '<option value="'+b.id+'"'+(vfB===b.id?' selected':'')+'>'+esc(b.nome)+' · '+fmtDate(b.data)+'</option>';}).join('')+'</select></label></div>'+
-    '<label class="f"><span>Data da venda</span><input class="inp" type="date" data-vf="D" value="'+esc(vfD)+'"></label>'+
-    ((vfF||vfB||vfD)?'<button class="btn sm" data-a="vfClear" style="margin-top:8px">Limpar filtros</button>':'')+'</div>';
-  h+='<div class="total"><span>'+list.length+' lançamento'+(list.length===1?'':'s')+' · '+tc+' cota'+(tc===1?'':'s')+'</span><span>'+money(tv)+'</span></div>';
-  if(!list.length)return h+'<div class="card empty"><b>Nenhuma venda encontrada</b>As vendas lançadas nos bolões aparecem aqui, separadas por bolão e funcionária.</div>';
+  state.boloes.forEach(function(b){(Array.isArray(b.lanc)?b.lanc:[]).forEach(function(l){all.push({l:l,b:b,v:(+l.cotas||0)*(+b.valorCota||0)});});});
+  var t0=new Date(),tdy=ymd(t0),y0=new Date();y0.setDate(t0.getDate()-1);var ydy=ymd(y0),w0=new Date();w0.setDate(t0.getDate()-6);var wk=ymd(w0);
+  var pf=function(x){var d=x.l.data||'';if(vfP==='hoje')return d===tdy;if(vfP==='ontem')return d===ydy;if(vfP==='7')return d>=wk&&d<=tdy;return true;};
+  var base=all.filter(function(x){return pf(x)&&(!vfB||x.b.id===vfB)&&(!vfD||x.l.data===vfD);});
+  var byF={};base.forEach(function(x){byF[x.l.fid]=(byF[x.l.fid]||0)+(+x.l.cotas||0);});
+  var list=base.filter(function(x){return !vfF||x.l.fid===vfF;}).sort(function(a,b){return sortLanc(a.l,b.l);});
+  var tc=0,tv=0;list.forEach(function(x){tc+=+x.l.cotas||0;tv+=x.v;});
+  var h='<button class="btn pri full" data-a="vPick" style="margin:2px 0 4px">'+IC.plus+' Lançar venda</button>';
+  h+='<div class="stats" style="grid-template-columns:1fr 1fr 1.3fr"><div class="stat"><div class="k">Lançamentos</div><div class="v">'+list.length+'</div></div><div class="stat"><div class="k">Cotas</div><div class="v">'+tc+'</div></div><div class="stat hl"><div class="k">Valor</div><div class="v" style="font-size:18px">'+money(tv)+'</div></div></div>';
+  h+='<div class="seg">'+[['hoje','Hoje'],['ontem','Ontem'],['7','7 dias'],['tudo','Tudo']].map(function(o){return '<button class="'+(vfP===o[0]?'on':'')+'" data-a="vP" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div>';
+  h+='<div class="seg" style="margin-top:-4px"><button class="'+(!vfF?'on':'')+'" data-a="vF" data-v="">Todas</button>'+state.funcs.map(function(f){var n=byF[f.id]||0;return '<button class="'+(vfF===f.id?'on':'')+'" data-a="vF" data-v="'+f.id+'">'+esc(f.nome)+(n?' · '+n:'')+'</button>';}).join('')+'</div>';
+  h+='<div class="seg" style="margin-top:-4px">'+[['dia','Por dia'],['bolao','Por bolão'],['func','Por funcionária']].map(function(o){return '<button class="'+(vfG===o[0]?'on':'')+'" data-a="vG" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'<button data-a="vMore">'+(vfShow?'Menos filtros':'Mais filtros')+'</button></div>';
+  if(vfShow||vfB||vfD)h+='<div class="card"><div class="g2"><label class="f"><span>Bolão</span><select class="inp" data-vf="B"><option value="">Todos</option>'+state.boloes.slice().sort(sortB).map(function(b){return '<option value="'+b.id+'"'+(vfB===b.id?' selected':'')+'>'+esc(b.nome)+' · '+fmtDate(b.data)+'</option>';}).join('')+'</select></label><label class="f"><span>Data exata</span><input class="inp" type="date" data-vf="D" value="'+esc(vfD)+'"></label></div>'+((vfB||vfD||vfF||vfP!=='7')?'<button class="btn sm" data-a="vfClear">Limpar filtros</button>':'')+'</div>';
+  if(!list.length)return h+'<div class="card empty"><b>Nenhuma venda neste filtro</b>Toque em "Lançar venda" ou mude o período acima.</div>';
   var groups=[],gi={};
-  list.forEach(function(x){if(!(x.b.id in gi)){gi[x.b.id]=groups.length;groups.push({b:x.b,items:[]});}groups[gi[x.b.id]].items.push(x.l);});
-  groups.sort(function(a,b){return sortB(a.b,b.b);});
-  groups.forEach(function(g){
-    var c=0;g.items.forEach(function(l){c+=+l.cotas||0;});
-    h+='<h2><button class="back" style="padding:0;font-weight:800;font-size:inherit" data-a="open" data-id="'+g.b.id+'">'+esc(g.b.nome)+' · '+fmtDate(g.b.data)+'</button></h2><div class="muted" style="margin:-4px 2px 6px">'+c+' cota'+(c===1?'':'s')+' · '+money(c*(+g.b.valorCota||0))+(g.b.pago?' · Pago':' · Em aberto')+'</div><div class="card list">'+g.items.map(function(l){return lancRow(l,g.b,false);}).join('')+'</div>';
+  list.forEach(function(x){var k,t,o;
+    if(vfG==='bolao'){k='b'+x.b.id;t=x.b.nome;o=x.b;}else if(vfG==='func'){k='f'+x.l.fid;var f=findF(x.l.fid);t=f?f.nome:'(removida)';}else{k='d'+x.l.data;t=dayLabel(x.l.data);}
+    if(!(k in gi)){gi[k]=groups.length;groups.push({k:k,t:t,b:o,items:[]});}groups[gi[k]].items.push(x);});
+  if(vfG==='bolao')groups.sort(function(a,b){return sortB(a.b,b.b);});else if(vfG==='func')groups.sort(function(a,b){return a.t.localeCompare(b.t);});
+  h+='<div class="row between muted" style="margin:6px 2px"><span>Toque no grupo para abrir</span><span><button class="lnk" data-a="vAll" data-v="1">Abrir tudo</button> · <button class="lnk" data-a="vAll" data-v="0">Fechar tudo</button></span></div>';
+  groups.forEach(function(g,gx){
+    var c=0,v=0;g.items.forEach(function(x){c+=+x.l.cotas||0;v+=x.v;});
+    if(vfOpen[g.k]===undefined)vfOpen[g.k]=(gx===0);var op=vfOpen[g.k];
+    h+='<div class="vg"><button class="vgh" data-a="vTog" data-v="'+esc(g.k)+'"><span class="vgc">'+(op?'▾':'▸')+'</span><span class="grow"><b>'+esc(g.t)+'</b>'+'<span class="muted" style="display:block;font-size:12px">'+(vfG==='bolao'?fmtDate(g.b.data)+(g.b.pago?' · Pago':'')+' · ':'')+g.items.length+' lançamento'+(g.items.length===1?'':'s')+'</span></span><span class="vgt"><b>'+c+' cota'+(c===1?'':'s')+'</b><span class="muted">'+money(v)+'</span></span></button>';
+    if(op)h+='<div class="vgb">'+g.items.map(function(x){var f=findF(x.l.fid),nm=f?f.nome:'(removida)';
+      var main=vfG==='func'?x.b.nome:vfG==='bolao'?nm:nm+' · '+x.b.nome;
+      var sub=vfG==='dia'?'':fmtDate(x.l.data);if(vfG==='func')sub=fmtDate(x.l.data);if(vfG==='bolao')sub=fmtDate(x.l.data);
+      return '<button class="vr" data-a="vendas" data-id="'+x.b.id+'"><span class="grow"><span class="nm">'+esc(main)+'</span>'+(sub?'<span class="muted" style="display:block;font-size:12px">'+sub+(x.l.editadoEm?' · editada':'')+'</span>':'')+'</span><span class="vq"><b>'+x.l.cotas+' cota'+(x.l.cotas>1?'s':'')+'</b><span class="muted">'+money(x.v)+'</span></span></button>';}).join('')+'</div>';
+    h+='</div>';
   });
-  return h;
+  return h+'<div class="muted" style="text-align:center;margin:10px 0 0;font-size:12px">Toque numa venda para editar ou apagar.</div>';
+}
+function mPick(){
+  var l=state.boloes.slice().sort(sortB).filter(function(b){return !b.pago;});
+  return '<h2>Qual bolão?</h2><p class="muted" style="margin-bottom:10px">Escolha o bolão para lançar a venda.</p>'+(l.length?'<div class="vg"><div class="vgb" style="border-top:0">'+l.map(function(b){return '<button class="vr" data-a="vendas" data-id="'+b.id+'"><span class="grow"><span class="nm">'+esc(b.nome)+'</span><span class="muted" style="display:block;font-size:12px">'+fmtDate(b.data)+'</span></span><span class="vq"><b>'+money(b.valorCota)+'</b><span class="muted">por cota</span></span></button>';}).join('')+'</div></div>':'<div class="card empty"><b>Nenhum bolão em aberto</b>Crie um bolão na aba Bolões.</div>')+'<button class="btn full" data-a="close" style="margin-top:12px">Fechar</button>';
 }
 var FORMS=['bolao','func','vendas','restore','fx'],downOnOv=false;
 document.addEventListener('pointerdown',function(e){downOnOv=!!(e.target&&e.target.classList&&e.target.classList.contains('ov'));},true);
@@ -632,7 +665,16 @@ document.addEventListener('click',function(e){
       if(modal&&modal.type==='confirm'&&modal.prev){modal=modal.prev;renderModal(true);break;}
       if(modal&&modal.dirty){openModal({type:'confirm',title:'Descartar alterações?',msg:'Você fez alterações que ainda não foram salvas. Quer sair mesmo assim?',yesLabel:'Descartar',yes:function(){closeModal();},prev:modal});break;}
       closeModal();break;
-    case 'vfClear':vfF=vfB=vfD='';render();break;
+    case 'vfClear':vfF=vfB=vfD='';vfP='7';render();break;
+    case 'perApply':if(perD.de!==undefined)per.de=perD.de;if(perD.ate!==undefined)per.ate=perD.ate;perD={};render();toast('Período aplicado');break;
+    case 'perClear':per.de='';per.ate='';perD={};render();break;
+    case 'vPick':openModal({type:'pick'});break;
+    case 'vP':vfP=ds.v;render();break;
+    case 'vF':vfF=ds.v;render();break;
+    case 'vG':vfG=ds.v;vfOpen={};render();break;
+    case 'vMore':vfShow=!vfShow;render();break;
+    case 'vTog':vfOpen[ds.v]=!vfOpen[ds.v];render();break;
+    case 'vAll':var on=ds.v==='1';document.querySelectorAll('[data-a=vTog]').forEach(function(e){vfOpen[e.getAttribute('data-v')]=on;});render();break;
     case 'bf':bFilter=ds.f;render();break;
     case 'pst':per.st=ds.f;render();break;
     case 'newB':openModal({type:'bolao',d:{nome:'',data:today,valorCota:'',valorTotal:'',qtdCotas:'',valorBolao:'',tarifa:'',base:'',pct:''}});break;
@@ -717,7 +759,7 @@ document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='bkFi
 function onField(e){
   var t=e.target,k;if(!t||!t.getAttribute)return;
   if((k=t.getAttribute('data-vf'))){var nv=t.value;if(window['vf'+k]===nv)return;if(k==='F')vfF=nv;else if(k==='B')vfB=nv;else vfD=nv;if(e.type==='change'||t.type!=='date')render();return;}
-  if((k=t.getAttribute('data-per'))){if(per[k]===t.value)return;per[k]=t.value;if(e.type==='change'||t.type!=='date')render();return;}
+  if((k=t.getAttribute('data-per'))){perD[k]=t.value;return;}
   if((k=t.getAttribute('data-fx'))&&modal&&modal.type==='fx'){modal.dirty=true;var pr=k.split('-');modal.d.list[+pr[1]][pr[0]]=t.value;if(pr[0]==='bt'){renderModal();}return;}
   if((k=t.getAttribute('data-add'))&&modal&&modal.add){modal.add[k]=t.value;modal.addTouched=true;return;}
   if((k=t.getAttribute('data-q'))&&modal){modal.dirty=true;modal.q[k]=Math.max(0,parseInt(t.value,10)||0);var vt=document.getElementById('vtot');if(vt)vt.innerHTML=vendTot();return;}
